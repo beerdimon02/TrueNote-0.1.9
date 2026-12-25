@@ -1,0 +1,29 @@
+name: Build TrueNote (VST3 + AAX)
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -A x64
+      - run: cmake --build build --config Release --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrueNote-Windows-VST3
+          path: build/TrueNote_artefacts/Release/VST3/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrueNote-Windows-AAX-unsigned
+          path: build/TrueNote_artefacts/Release/AAX/
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+      - run: cmake --build build --config Release --parallel
+      # zip keeps the bundle permissions intact
+      - run: cd build/TrueNote_artefacts/Release && zip -ry ../../../TrueNote-macOS.zip VST3 AAX
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrueNote-macOS-VST3-AAX-unsigned
+          path: TrueNote-macOS.zip
